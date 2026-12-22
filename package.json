@@ -1,0 +1,12 @@
+{
+  "name": "system",
+  "private": true,
+  "description": "Messagerie familiale chiffrée. Tout se compile sur GitHub : rien à lancer ici.",
+  "dependencies": {
+    "@capacitor/android": "8.7.1",
+    "@capacitor/core": "8.7.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.7.1"
+  }
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fond">#121413</color>
+
+    <!-- Nom imposé par Capacitor. -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+        <item name="colorPrimary">@color/fond</item>
+        <item name="colorAccent">#2BFF3A</item>
+        <item name="android:windowBackground">@color/fond</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="31" xmlns:tools="http://schemas.android.com/tools">@color/fond</item>
+    </style>
+</resources>

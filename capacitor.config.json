@@ -1,0 +1,15 @@
+{
+  "appId": "fr.isara.system",
+  "appName": "System",
+  "webDir": "www",
+  "loggingBehavior": "none",
+  "backgroundColor": "#121413",
+  "android": {
+    "webContentsDebuggingEnabled": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
+}

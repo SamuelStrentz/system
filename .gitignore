@@ -1,0 +1,11 @@
+node_modules/
+target/
+build/
+__pycache__/
+# Clé privée et jeton du relais : à ne jamais publier.
+relais/donnees/
+# Clés de signature de l'APK.
+*.p12
+*.pem
+*.jks
+*.keystore

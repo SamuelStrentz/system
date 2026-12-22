@@ -1,0 +1,93 @@
+:root {
+  --fond: #121413;
+  --plan: #1b1f1d;
+  --trait: #35403a;
+  --vert: #2bff3a;
+  --texte: #d5e6d8;
+  --discret: #8fa394;
+  --alerte: #ffb84d;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  background: var(--fond);
+  color: var(--texte);
+  font: 16px/1.5 monospace;
+  overflow-wrap: anywhere;
+  -webkit-tap-highlight-color: transparent;
+}
+#ecran { height: 100%; display: flex; flex-direction: column; }
+
+/* Barre de titre, à la manière d'un écran 5250 */
+.barre {
+  display: flex; align-items: center; gap: 4px;
+  min-height: 56px; padding: 4px 8px 4px 16px;
+  border-bottom: 1px solid var(--trait);
+}
+.barre h1 { flex: 1; min-width: 0; font-size: 18px; color: var(--vert); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.barre .liaison { font-size: 13px; color: var(--discret); padding-right: 4px; }
+.barre .liaison.hors { color: var(--alerte); }
+.barre button { min-width: 48px; min-height: 48px; padding: 0 10px; background: none; border: 0; color: var(--vert); font: inherit; }
+.barre .retour { margin-left: -12px; font-size: 22px; }
+
+.corps { flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 16px; }
+.corps h2 { font-size: 18px; color: var(--vert); }
+.corps h2.alerte { color: var(--alerte); }
+.discret { color: var(--discret); font-size: 14px; }
+.alerte { color: var(--alerte); }
+.logo { width: 128px; height: 128px; align-self: center; }
+
+.action {
+  min-height: 52px; padding: 12px 16px; width: 100%;
+  font: inherit; font-weight: bold; text-align: center;
+  color: var(--fond); background: var(--vert); border: 1px solid var(--vert); border-radius: 2px;
+}
+.action.second { background: none; color: var(--vert); }
+.action.danger { background: none; color: var(--alerte); border-color: var(--alerte); }
+button:active { opacity: .7; }
+button:disabled { opacity: .4; }
+:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
+
+label { display: flex; flex-direction: column; gap: 6px; color: var(--discret); font-size: 14px; }
+input, textarea {
+  font: 16px/1.5 monospace; color: var(--texte); background: var(--plan);
+  border: 0; border-bottom: 2px solid var(--vert); border-radius: 0; padding: 12px; width: 100%; outline-offset: -2px;
+}
+
+/* Liste des conversations */
+.liste { flex: 1; overflow-y: auto; list-style: none; padding: 0; }
+.liste button {
+  width: 100%; min-height: 72px; padding: 12px 16px; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px;
+  text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--trait);
+}
+.liste .nom { font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.liste .extrait { color: var(--discret); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.liste .quand { color: var(--discret); font-size: 13px; }
+.liste .nombre { justify-self: end; min-width: 24px; padding: 0 6px; text-align: center; font-size: 14px; font-weight: bold; color: var(--fond); background: var(--vert); }
+.pied { padding: 12px 16px; border-top: 1px solid var(--trait); }
+
+/* Fil de discussion */
+.fil { flex: 1; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.fil > :first-child { margin-top: auto; }
+.jour { align-self: center; color: var(--discret); font-size: 13px; padding: 8px 0; }
+.message { max-width: 85%; align-self: flex-start; padding: 8px 12px; background: var(--plan); border-left: 2px solid var(--trait); }
+.message.moi { align-self: flex-end; border-left: 0; border-right: 2px solid var(--vert); }
+.message p { white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
+.message small { display: block; text-align: right; color: var(--discret); font-size: 12px; }
+.message small.alerte { color: var(--alerte); }
+.saisie { display: flex; align-items: flex-end; gap: 8px; padding: 8px; border-top: 1px solid var(--trait); }
+.saisie textarea { flex: 1; resize: none; max-height: 140px; }
+.saisie .action { width: auto; }
+
+/* QR codes */
+.qr { align-self: center; width: min(100%, 360px); background: #fff; padding: 12px; }
+.qr canvas { display: block; width: 100%; image-rendering: pixelated; }
+.viseur { position: relative; align-self: center; width: min(100%, 360px); aspect-ratio: 1; overflow: hidden; background: #000; border: 2px solid var(--vert); }
+.viseur video { width: 100%; height: 100%; object-fit: cover; }
+
+#avis {
+  position: fixed; left: 16px; right: 16px; top: 64px; padding: 12px 16px;
+  background: var(--plan); border: 1px solid var(--alerte); color: var(--texte);
+}

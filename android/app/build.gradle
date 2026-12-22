@@ -1,0 +1,55 @@
+apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.android'
+
+// Le numéro de version vient du CHANGELOG.md : les deux sont donc toujours identiques.
+def versionSystem = {
+    def trouve = file('../../CHANGELOG.md').getText('UTF-8') =~ /(?m)^## (\d+)\.(\d+)\.(\d+)\b/
+    if (!trouve.find()) throw new GradleException('Aucune version « ## x.y.z » dans CHANGELOG.md')
+    def (a, b, c) = [trouve.group(1), trouve.group(2), trouve.group(3)]*.toInteger()
+    [nom: "$a.$b.$c".toString(), code: a * 10000 + b * 100 + c]
+}()
+def cleSignature = System.getenv('SYSTEM_CLE_FICHIER')
+
+android {
+    namespace = 'fr.isara.system'
+    compileSdk = rootProject.ext.compileSdkVersion
+    defaultConfig {
+        applicationId = 'fr.isara.system'
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        versionCode = versionSystem.code
+        versionName = versionSystem.nom
+    }
+    signingConfigs {
+        if (cleSignature) {
+            publication {
+                storeFile = file(cleSignature)
+                storeType = 'PKCS12'
+                storePassword = System.getenv('SYSTEM_MOT_DE_PASSE')
+                keyAlias = 'system'
+                keyPassword = System.getenv('SYSTEM_MOT_DE_PASSE')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled = false
+            if (cleSignature) signingConfig = signingConfigs.publication
+            // Téléphones seulement : le x86_64 ne sert qu'à l'émulateur des tests.
+            ndk.abiFilters.addAll(['arm64-v8a', 'armeabi-v7a'])
+        }
+    }
+    buildFeatures.buildConfig = true
+}
+
+dependencies {
+    implementation project(':noyau')
+    implementation project(':capacitor-android')
+    implementation project(':capacitor-cordova-android-plugins')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.activity:activity:$androidxActivityVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+kotlin.compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_21)

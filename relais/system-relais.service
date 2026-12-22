@@ -1,0 +1,32 @@
+[Unit]
+Description=Relais aveugle de System
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=system-relais
+ExecStart=/usr/bin/python3 /opt/system-relais/relais.py --dossier /var/lib/system-relais servir
+Restart=always
+RestartSec=5
+UMask=0077
+StateDirectory=system-relais
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallFilter=@system-service
+CapabilityBoundingSet=
+LimitCORE=0
+MemoryMax=256M
+
+[Install]
+WantedBy=multi-user.target

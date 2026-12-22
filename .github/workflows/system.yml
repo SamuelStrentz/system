@@ -1,0 +1,108 @@
+name: System
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: system-${{ github.ref }}
+
+jobs:
+  tests:
+    name: Tests du chiffrement et du relais
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+        working-directory: noyau
+      - run: python3 -m unittest
+        working-directory: relais
+
+  emulateur:
+    name: Tests sur un Android émulé
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/noyau-android
+        with:
+          cibles: -t x86_64
+      - name: Accès à l'émulateur
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          working-directory: android
+          script: bash gradlew :noyau:connectedDebugAndroidTest --stacktrace
+
+  apk:
+    name: APK
+    needs: tests
+    # Jamais depuis une proposition externe : ce travail utilise la clé de signature.
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version du CHANGELOG
+        id: version
+        env:
+          MANUEL: ${{ github.event_name == 'workflow_dispatch' }}
+        run: |
+          v=$(sed -nE 's/^## ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CHANGELOG.md | head -n 1)
+          [ -n "$v" ] || { echo "::error::Aucune version dans CHANGELOG.md"; exit 1; }
+          echo "numero=$v" >> "$GITHUB_OUTPUT"
+          if [ -f "livrables/System-$v.apk" ] && [ "$MANUEL" != true ]; then
+            echo "::notice::La version $v est déjà dans livrables/. Ajoute une version au CHANGELOG pour en publier une autre."
+          else
+            echo "publier=oui" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Clé de signature
+        if: steps.version.outputs.publier
+        env:
+          CLE: ${{ secrets.SYSTEM_CLE_BASE64 }}
+          MOT_DE_PASSE: ${{ secrets.SYSTEM_MOT_DE_PASSE }}
+        run: |
+          if [ -z "$CLE" ] || [ -z "$MOT_DE_PASSE" ]; then
+            echo "::error::Secrets SYSTEM_CLE_BASE64 et SYSTEM_MOT_DE_PASSE à créer : voir docs/DEPLOIEMENT.md, partie 1."
+            exit 1
+          fi
+          echo "$CLE" | base64 -d > "$RUNNER_TEMP/system.p12"
+      - uses: ./.github/actions/noyau-android
+        if: steps.version.outputs.publier
+        with:
+          cibles: -t arm64-v8a -t armeabi-v7a
+      - name: Compilation et signature
+        if: steps.version.outputs.publier
+        working-directory: android
+        env:
+          SYSTEM_CLE_FICHIER: ${{ runner.temp }}/system.p12
+          SYSTEM_MOT_DE_PASSE: ${{ secrets.SYSTEM_MOT_DE_PASSE }}
+        run: |
+          bash gradlew :app:assembleRelease --stacktrace
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner" verify --print-certs app/build/outputs/apk/release/app-release.apk
+      - name: Dépôt dans livrables
+        if: steps.version.outputs.publier
+        env:
+          VERSION: ${{ steps.version.outputs.numero }}
+        run: |
+          rm -f "$RUNNER_TEMP/system.p12" livrables/*.apk
+          cp android/app/build/outputs/apk/release/app-release.apk "livrables/System-$VERSION.apk"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A livrables
+          git commit -m "APK $VERSION"
+          # La compilation a retouché des fichiers générés : on les remet en l'état.
+          git checkout -- .
+          git pull --rebase
+          git push

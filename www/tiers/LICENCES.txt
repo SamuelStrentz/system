@@ -1,0 +1,2 @@
+qrcode.js : qrcode-generator 2.0.4, Kazuhiko Arase, licence MIT
+zxing.js et zxing_reader.wasm : zxing-wasm 3.1.9, Ze-Zheng Wu, licence MIT ; contient zxing-cpp, licence Apache 2.0
